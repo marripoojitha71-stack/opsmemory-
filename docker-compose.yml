@@ -1,0 +1,28 @@
+services:
+  hindsight:
+    image: ghcr.io/vectorize-io/hindsight:latest
+    container_name: opsmemory-hindsight
+    ports:
+      - "8888:8888"
+      - "9999:9999"
+    environment:
+      HINDSIGHT_API_LLM_PROVIDER: openai
+      HINDSIGHT_API_LLM_API_KEY: ${HINDSIGHT_LLM_API_KEY:-}
+      HINDSIGHT_API_LLM_MODEL: ${HINDSIGHT_LLM_MODEL:-gpt-4o-mini}
+    volumes:
+      - hindsight_data:/home/hindsight/.pg0
+    restart: unless-stopped
+  opsmemory:
+    build: .
+    container_name: opsmemory-app
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/workspace/data
+    depends_on:
+      - hindsight
+    restart: unless-stopped
+volumes:
+  hindsight_data:
